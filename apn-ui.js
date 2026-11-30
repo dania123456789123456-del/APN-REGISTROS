@@ -14,7 +14,7 @@
   if (g.APNUI) return;
 
   var CSS = [
-    '.apn-sel-btn{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;text-align:left;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}',
+    '.apn-sel-btn{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;min-width:0;max-width:100%;box-sizing:border-box;text-align:left;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}',
     '.apn-sel-btn .apn-sel-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '.apn-sel-btn.ph .apn-sel-txt{opacity:.62}',
     '.apn-sel-btn::after{content:"";flex:0 0 auto;width:.62em;height:.62em;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-.12em) rotate(45deg);opacity:.55;margin-right:.15rem}',
@@ -76,6 +76,7 @@
     b.type = 'button';
     b.appendChild(el('span', 'apn-sel-txt'));
     sel.parentNode.insertBefore(b, sel);
+    sel.parentNode.style.minWidth = '0';      // evita que un nombre largo ensanche la columna del formulario
     // El select original queda oculto pero vivo (valor, eventos y validación required)
     sel.setAttribute('tabindex', '-1');
     sel.style.cssText += ';position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;margin:0;padding:0;border:0;overflow:hidden';
