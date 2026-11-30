@@ -57,6 +57,7 @@
     '.apn-g .r>div.l{text-align:left}',
     '.apn-g .r>div small.cg{display:block;font-size:10px;color:#555;line-height:1.2;margin-top:2px}',
     '.apn-g .r>div.m{font-size:11px}',
+    '.apn-g .r>div.nv{font-size:12.5px;font-weight:600}',
     '.apn-g .r.h>div{background:' + ROSA + ';border-color:' + ROJO + ';border-bottom:2px solid ' + ROJO + ';font-family:"Bitter",Georgia,serif;font-weight:700;font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;padding:7px 3px;color:#111}',
     '.apn-g .r.h:last-child>div{border-bottom:2px solid ' + ROJO + '}',
     /* personal */
@@ -251,7 +252,7 @@
     return {
       nombre: String(r.nombre || r.trabajador || r.persona || '').trim(),
       fecha: normFecha(r.fecha || r.date), hora: normHora(r.hora || r.time),
-      ing: /ingres|entrad/i.test(tipo), motivo: String(r.motivo || '').trim(),
+      ing: /ingres|entrad/i.test(tipo), nov: /novedad/i.test(tipo), motivo: String(r.motivo || '').trim(),
       t: ts(normFecha(r.fecha || r.date), normHora(r.hora || r.time))
     };
   }
@@ -296,15 +297,27 @@
       hd.innerHTML = '<div>Nombres y apellidos</div><div>H. I</div><div>H. S</div><div>Motivo</div><div>H. I</div><div>H. S</div><div>Motivo</div><div>H. I</div><div>H. S</div><div>Motivo</div>';
       g.appendChild(hd); b.appendChild(t2); b.appendChild(g); b.tb = g; return b;
     }
+    // Colores suaves para reconocer rápido las filas de un mismo trabajador (solo si tiene más de una fila ese día)
+    var TINTES = ['#e3efff', '#ffeedd', '#e4f7ea', '#f1e6ff', '#fff6cc', '#dff5f5', '#ffe6f1', '#eaeed9'];
     function fila(d) {
       var r = el('div', 'r'); r.style.gridTemplateColumns = COLS;
+      if (d && d.color) r.style.background = d.color;
+      if (d && d.nov !== undefined) {        // novedad: descanso médico, permiso, falta... (sin horas)
+        r.innerHTML = '<div class="l">' + vacio(d.nombre) + '</div><div class="nv" style="grid-column:2 / -1">' + vacio(d.nov) + '</div>';
+        return r;
+      }
       var h = '<div class="l">' + vacio(d ? d.nombre : '') + '</div>';
       for (var i = 0; i < 3; i++) { var g = d && d.grupos[i]; h += '<div>' + vacio(g ? g.hi : '') + '</div><div>' + vacio(g ? g.hs : '') + '</div><div class="m">' + vacio(g ? g.mot : '') + '</div>'; }
       r.innerHTML = h; return r;
     }
     nueva();
     dias.forEach(function (f) {
-      var filas = filasPersonalDelDia(regs.filter(function (r) { return r.fecha === f; }));
+      var delDia = regs.filter(function (r) { return r.fecha === f; });
+      var filas = filasPersonalDelDia(delDia.filter(function (r) { return !r.nov; }));
+      delDia.filter(function (r) { return r.nov; }).forEach(function (r) { filas.push({ nombre: r.nombre, nov: r.motivo || 'Novedad' }); });   // las novedades van al final
+      var cuenta = {}; filas.forEach(function (x) { cuenta[x.nombre] = (cuenta[x.nombre] || 0) + 1; });
+      var k = 0, tinte = {};
+      filas.forEach(function (x) { if (cuenta[x.nombre] > 1) { if (!tinte[x.nombre]) tinte[x.nombre] = TINTES[k++ % TINTES.length]; x.color = tinte[x.nombre]; } });
       while (filas.length < 5) filas.push(null);        // como la hoja en blanco: mínimo 5 filas por día
       var i = 0, primera = true;
       while (i < filas.length) {
@@ -419,9 +432,9 @@
       var obsI = v ? esc(v.oi || (v.destino ? 'Retorna de ' + v.destino + (v.motivo ? ' - ' + v.motivo : '') : (v.hi ? 'Retorna' : ''))) : '';
       var hayIngreso = v && (v.hi || v.ki !== '' && v.ki != null);
       t.innerHTML = '<colgroup><col style="width:56px"><col style="width:56px"><col style="width:170px"><col style="width:102px"><col style="width:102px"><col></colgroup>' +
-        '<thead><tr><th>H. S</th><th>H. I</th><th>Nombres y apellidos</th><th>K. M / S</th><th>K. M / I</th><th>Observaciones</th></tr></thead><tbody>' +
-        '<tr><td>' + (v ? esc(v.hs) : '') + '</td><td></td><td>' + nombre + '</td><td>' + (v ? km(v.ks) : '') + '</td><td></td><td>' + obsS + '</td></tr>' +
-        '<tr><td></td><td>' + (v ? esc(v.hi) + otraFecha : '') + '</td><td>' + (hayIngreso ? nombreRet : '') + '</td><td></td><td>' + (v ? km(v.ki) : '') + '</td><td>' + (hayIngreso ? obsI : '') + '</td></tr></tbody>';
+        '<thead><tr><th>H. I</th><th>H. S</th><th>Nombres y apellidos</th><th>K. M / I</th><th>K. M / S</th><th>Observaciones</th></tr></thead><tbody>' +
+        '<tr><td></td><td>' + (v ? esc(v.hs) : '') + '</td><td>' + nombre + '</td><td></td><td>' + (v ? km(v.ks) : '') + '</td><td>' + obsS + '</td></tr>' +
+        '<tr><td>' + (v ? esc(v.hi) + otraFecha : '') + '</td><td></td><td>' + (hayIngreso ? nombreRet : '') + '</td><td>' + (v ? km(v.ki) : '') + '</td><td></td><td>' + (hayIngreso ? obsI : '') + '</td></tr></tbody>';
       return cajaB;
     }
     var cuerpo;
