@@ -752,16 +752,21 @@ tr:hover td { background-color: rgba(255,255,255,.55) !important; }
     </style>
     <style id="personal-novedad-y-seleccion">
         /* Ingreso / Salida / Novedad: ahora se pinta TODO el recuadro al seleccionarlo */
-        .tipo-select-grid.tres { grid-template-columns: 1fr 1fr 1fr; gap: .55rem; }
-        .tipo-select-grid.tres .tipo-option { padding-left: .4rem !important; padding-right: .4rem !important; font-size: .92rem; justify-content: center; }
+        .tipo-select-grid.tres { display: flex; gap: .5rem; width: 100%; max-width: 100%; }
+        .tipo-select-grid.tres .tipo-option { flex: 1 1 0; min-width: 0; box-sizing: border-box; padding-left: .3rem !important; padding-right: .3rem !important; font-size: .92rem; justify-content: center; white-space: nowrap; overflow: hidden; transition: flex-grow .28s ease, font-size .2s ease, background .15s, border-color .15s, box-shadow .15s; }
+        /* con uno elegido: ese gana espacio y los otros dos se hacen pequeños (sin punto de color) */
+        .tipo-select-grid.tres:has(.selected) .tipo-option.selected { flex-grow: 2.4; }
+        .tipo-select-grid.tres:has(.selected) .tipo-option:not(.selected) { font-size: .8rem; padding-left: .15rem !important; padding-right: .15rem !important; opacity: .8; }
+        .tipo-select-grid.tres:has(.selected) .tipo-option:not(.selected) .dot { display: none; }
+        .tipo-option .dot { flex: 0 0 auto; }
         .tipo-option { cursor: pointer; transition: background .15s, border-color .15s, box-shadow .15s, transform .12s; -webkit-tap-highlight-color: transparent; }
         .tipo-option:active { transform: scale(.97); }
         .tipo-novedad .dot { background-color: #f59e0b; }
-        .tipo-option.selected { font-weight: 800 !important; transform: translateY(-1px); }
-        .tipo-option.selected::after { content: "✓"; margin-left: .35rem; font-weight: 900; }
-        .tipo-ingreso.selected { background: linear-gradient(135deg, rgba(16,185,129,.42), rgba(16,185,129,.24)) !important; border-color: #10b981 !important; color: #064e3b !important; box-shadow: 0 0 0 3px rgba(16,185,129,.30), 0 8px 22px rgba(16,185,129,.28) !important; }
-        .tipo-salida.selected  { background: linear-gradient(135deg, rgba(239,68,68,.40), rgba(239,68,68,.22)) !important; border-color: #ef4444 !important; color: #7f1d1d !important; box-shadow: 0 0 0 3px rgba(239,68,68,.28), 0 8px 22px rgba(239,68,68,.26) !important; }
-        .tipo-novedad.selected { background: linear-gradient(135deg, rgba(245,158,11,.44), rgba(245,158,11,.24)) !important; border-color: #f59e0b !important; color: #78350f !important; box-shadow: 0 0 0 3px rgba(245,158,11,.30), 0 8px 22px rgba(245,158,11,.28) !important; }
+        .tipo-option.selected { font-weight: 800 !important; }
+        .tipo-option.selected::after { content: "✓"; margin-left: .3rem; font-weight: 900; flex: 0 0 auto; }
+        .tipo-ingreso.selected { background: linear-gradient(135deg, rgba(16,185,129,.42), rgba(16,185,129,.24)) !important; border-color: #10b981 !important; color: #064e3b !important; box-shadow: 0 0 0 2px rgba(16,185,129,.30), 0 6px 16px rgba(16,185,129,.24) !important; }
+        .tipo-salida.selected  { background: linear-gradient(135deg, rgba(239,68,68,.40), rgba(239,68,68,.22)) !important; border-color: #ef4444 !important; color: #7f1d1d !important; box-shadow: 0 0 0 2px rgba(239,68,68,.28), 0 6px 16px rgba(239,68,68,.22) !important; }
+        .tipo-novedad.selected { background: linear-gradient(135deg, rgba(245,158,11,.44), rgba(245,158,11,.24)) !important; border-color: #f59e0b !important; color: #78350f !important; box-shadow: 0 0 0 2px rgba(245,158,11,.30), 0 6px 16px rgba(245,158,11,.24) !important; }
         #novedadExtraBox { background: #fffbeb; border-color: #f59e0b; }
         #novedadExtraBox label { color: #92400e; }
         .mov-novedad { background-color: #fffbeb; color: #92400e; border-color: #fde68a; }
