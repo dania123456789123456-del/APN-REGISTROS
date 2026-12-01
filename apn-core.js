@@ -255,7 +255,7 @@
       var cond = String(r.conductor || '').trim();
       var ida = uniq([cond].concat(lista(r.pasajeros)));
       var ret = uniq([cond].concat(r.pasajerosRetorno === undefined || r.pasajerosRetorno === '' ? lista(r.pasajeros) : lista(r.pasajerosRetorno)));
-      var motivo = String(r.motivo || r.destino || 'En vehículo').trim();
+      var motivo = [r.destino, r.motivo].map(function (x) { return String(x || '').trim(); }).filter(Boolean).join(' - ') || 'En vehículo';   // lugar - motivo (o solo el que haya)
       if (r.fechaSalida && r.horaSalida) ida.forEach(function (n, i) { out.push({ id: 'dv_' + r.id + '_s_' + i, nombre: n, tipo: 'Salida', fecha: r.fechaSalida, hora: String(r.horaSalida).slice(0, 5), motivo: motivo, derivado: 'vehicular', viajeId: r.id, registradoPor: 'Control vehicular' }); });
       if (r.fechaIngreso && r.horaIngreso) ret.forEach(function (n, i) { out.push({ id: 'dv_' + r.id + '_i_' + i, nombre: n, tipo: 'Ingreso', fecha: r.fechaIngreso, hora: String(r.horaIngreso).slice(0, 5), motivo: '', derivado: 'vehicular', viajeId: r.id, registradoPor: 'Control vehicular' }); });
     });
