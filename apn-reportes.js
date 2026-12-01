@@ -58,6 +58,7 @@
     '.apn-g .r>div small.cg{display:block;font-size:10px;color:#555;line-height:1.2;margin-top:2px}',
     '.apn-g .r>div.m{font-size:11px}',
     '.apn-g .r>div.nv{font-size:12.5px;font-weight:600}',
+    '.apn-g .r>div.m.nv{font-size:11px;font-weight:700}',
     '.apn-g .r.h>div{background:' + ROSA + ';border-color:' + ROJO + ';border-bottom:2px solid ' + ROJO + ';font-family:"Bitter",Georgia,serif;font-weight:700;font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;padding:7px 3px;color:#111}',
     '.apn-g .r.h:last-child>div{border-bottom:2px solid ' + ROJO + '}',
     /* personal */
@@ -239,12 +240,18 @@
       if (!porNombre[r.nombre]) { porNombre[r.nombre] = []; orden.push(r.nombre); }
       porNombre[r.nombre].push(r);
     });
-    var filas = [];
+    var filas = [], soloNovedad = [];
     orden.forEach(function (n) {
-      var g = gruposDePersona(porNombre[n]);
+      var reales = porNombre[n].filter(function (r) { return !r.nov; });
+      var novs = porNombre[n].filter(function (r) { return r.nov; }).map(function (r) { return r.motivo || 'Novedad'; })
+        .filter(function (t, i, a) { return a.indexOf(t) === i; });
+      var g = gruposDePersona(reales);
+      if (!g.length) { soloNovedad.push({ nombre: n, nov: novs.join(' / ') || 'Novedad' }); return; }   // solo novedad (no vino): fila ancha al final
+      // Si tuvo una novedad ese día (descanso médico, permiso...) sale PRIMERO en su misma fila y después la hora en que sí ingresó
+      if (novs.length) g.unshift({ hi: '', hs: '', mot: novs.join(' / '), nv: true });
       for (var i = 0; i < g.length; i += 3) filas.push({ nombre: n, grupos: g.slice(i, i + 3), cont: i > 0 });   // >3 movimientos: sigue abajo, mismo trabajador
     });
-    return filas;
+    return filas.concat(soloNovedad);
   }
 
   function normPersonal(r) {
@@ -307,14 +314,13 @@
         return r;
       }
       var h = '<div class="l">' + vacio(d ? d.nombre : '') + '</div>';
-      for (var i = 0; i < 3; i++) { var g = d && d.grupos[i]; h += '<div>' + vacio(g ? g.hi : '') + '</div><div>' + vacio(g ? g.hs : '') + '</div><div class="m">' + vacio(g ? g.mot : '') + '</div>'; }
+      for (var i = 0; i < 3; i++) { var g = d && d.grupos[i]; h += '<div>' + vacio(g ? g.hi : '') + '</div><div>' + vacio(g ? g.hs : '') + '</div><div class="m' + (g && g.nv ? ' nv' : '') + '">' + vacio(g ? g.mot : '') + '</div>'; }
       r.innerHTML = h; return r;
     }
     nueva();
     dias.forEach(function (f) {
       var delDia = regs.filter(function (r) { return r.fecha === f; });
-      var filas = filasPersonalDelDia(delDia.filter(function (r) { return !r.nov; }));
-      delDia.filter(function (r) { return r.nov; }).forEach(function (r) { filas.push({ nombre: r.nombre, nov: r.motivo || 'Novedad' }); });   // las novedades van al final
+      var filas = filasPersonalDelDia(delDia);    // las novedades se unen a la fila de su persona (o van al final si solo tuvo novedad)
       var cuenta = {}; filas.forEach(function (x) { cuenta[x.nombre] = (cuenta[x.nombre] || 0) + 1; });
       var k = 0, tinte = {};
       filas.forEach(function (x) { if (cuenta[x.nombre] > 1) { if (!tinte[x.nombre]) tinte[x.nombre] = TINTES[k++ % TINTES.length]; x.color = tinte[x.nombre]; } });
@@ -429,7 +435,7 @@
       };
       var nombre = lista(nombresIda), nombreRet = lista(nombresRet);
       var obsS = v ? esc(v.os || [v.destino, v.motivo].filter(Boolean).join(' - ')) : '';
-      var obsI = v ? esc(v.oi || (v.destino ? 'Retorna de ' + v.destino + (v.motivo ? ' - ' + v.motivo : '') : (v.hi ? 'Retorna' : ''))) : '';
+      var obsI = v ? esc(v.oi || (v.destino ? 'Retorna de ' + v.destino + (v.motivo ? ' - ' + v.motivo : '') : (v.hi ? 'Retorna' + (v.motivo ? ' - ' + v.motivo : '') : ''))) : '';
       var hayIngreso = v && (v.hi || v.ki !== '' && v.ki != null);
       t.innerHTML = '<colgroup><col style="width:56px"><col style="width:56px"><col style="width:170px"><col style="width:102px"><col style="width:102px"><col></colgroup>' +
         '<thead><tr><th>H. I</th><th>H. S</th><th>Nombres y apellidos</th><th>K. M / I</th><th>K. M / S</th><th>Observaciones</th></tr></thead><tbody>' +
