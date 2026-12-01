@@ -980,8 +980,8 @@ tr:hover td { background-color: rgba(255,255,255,.55) !important; }
 
                     <div class="form-grid-2">
                         <div class="form-group">
-                            <label for="sDestino">Destino Planificado</label>
-                            <input type="text" id="sDestino" class="form-control" placeholder="Ej: Planta Sur" required>
+                            <label for="sDestino">Destino Planificado (opcional)</label>
+                            <input type="text" id="sDestino" class="form-control" placeholder="Ej: Planta Sur (puedes dejarlo vacío)">
                         </div>
                         <div class="form-group">
                             <label for="sMotivo">Motivo o Misión</label>
@@ -1028,7 +1028,7 @@ tr:hover td { background-color: rgba(255,255,255,.55) !important; }
             </div>
             <div class="modal-footer">
                 <button class="btn btn-secondary" onclick="closeModal('modalSalida')">Cancelar</button>
-                <button type="button" class="btn btn-primary" onclick="saveSalida()">Registrar Salida</button>
+                <button type="button" class="btn btn-primary" onclick="saveSalida()">Proceder Despacho</button>
             </div>
         </div>
     </div>
@@ -1133,7 +1133,7 @@ tr:hover td { background-color: rgba(255,255,255,.55) !important; }
                 <input type="hidden" id="eRecordId">
                 <div class="form-grid-2">
                     <div class="form-group">
-                        <label for="eDestino">Destino</label>
+                        <label for="eDestino">Destino (opcional)</label>
                         <input type="text" id="eDestino" class="form-control">
                     </div>
                     <div class="form-group">
@@ -1341,7 +1341,7 @@ tr:hover td { background-color: rgba(255,255,255,.55) !important; }
                 tr.innerHTML = `
                     <td style="font-weight:700; color:var(--color-primary);">${record.vehiculoPlaca}</td>
                     <td style="font-weight:500;">${record.conductor}</td>
-                    <td>${record.destino}</td>
+                    <td>${record.destino || '-'}</td>
                     <td>${record.motivo || '-'}</td>
                     <td>${pasajerosHTML}</td>
                     <td>${formatDate(record.fechaSalida)} ${record.horaSalida}</td>
@@ -1387,7 +1387,7 @@ tr:hover td { background-color: rgba(255,255,255,.55) !important; }
             const v = i => document.getElementById(i).value.trim();
             const destino = v('eDestino'), motivo = v('eMotivo'), fs = v('eFechaSalida'), hs = v('eHoraSalida'), ks = v('eKmSalida');
             const fi = v('eFechaIngreso'), hi = v('eHoraIngreso'), kl = v('eKmLlegada');
-            if (!destino || !motivo || !fs || !hs || ks === '') { showToast('Falta información', 'Destino, motivo, fecha, hora y kilometraje de salida son obligatorios.', 'warning'); return; }
+            if (!motivo || !fs || !hs || ks === '') { showToast('Falta información', 'Motivo, fecha, hora y kilometraje de salida son obligatorios (el destino es opcional).', 'warning'); return; }
             const llego = !!(fi && hi);
             if ((fi || hi || kl !== '') && !(fi && hi && kl !== '')) { showToast('Falta información', 'Para el retorno indica fecha, hora y kilometraje de llegada (o deja los tres vacíos).', 'warning'); return; }
             if (llego && (fi + hi) < (fs + hs)) { showToast('Hora inválida', 'El ingreso no puede ser antes de la salida.', 'danger'); return; }
@@ -1454,7 +1454,7 @@ tr:hover td { background-color: rgba(255,255,255,.55) !important; }
                 tr.innerHTML = `
                     <td style="font-weight:700; color:var(--color-primary);">${record.vehiculoPlaca}</td>
                     <td style="font-weight:500;">${record.conductor}</td>
-                    <td>${record.destino}</td>
+                    <td>${record.destino || '-'}</td>
                     <td>${record.motivo || '-'}</td>
                     <td>${pasajerosHTML}</td>
                     <td>
@@ -1767,7 +1767,7 @@ tr:hover td { background-color: rgba(255,255,255,.55) !important; }
             const obsSalida = document.getElementById('sObs').value.trim();
             const conductor = document.getElementById('sConductor').value;
 
-            if (!conductor || !vehId || !destino || !motivo || isNaN(kmSalida) || !fechaSalida || !horaSalida) {
+            if (!conductor || !vehId || !motivo || isNaN(kmSalida) || !fechaSalida || !horaSalida) {      // el destino es opcional; basta el motivo
                 showToast("Formulario incompleto", "Completa todos los datos requeridos.", "warning");
                 return;
             }
@@ -1799,7 +1799,7 @@ tr:hover td { background-color: rgba(255,255,255,.55) !important; }
             sincronizar();
             renderAllData();
             closeModal('modalSalida');
-            showToast("Salida Procesada", `Unidad ${veh.placa} despachada hacia ${destino}.`, "success");
+            showToast("Salida Procesada", destino ? `Unidad ${veh.placa} despachada hacia ${destino}.` : `Unidad ${veh.placa} despachada.`, "success");
         }
 
 
@@ -1946,7 +1946,7 @@ tr:hover td { background-color: rgba(255,255,255,.55) !important; }
                 const matchText = 
                     record.vehiculoPlaca.toLowerCase().includes(query) ||
                     record.conductor.toLowerCase().includes(query) ||
-                    record.destino.toLowerCase().includes(query) ||
+                    (record.destino || '').toLowerCase().includes(query) ||
                     (record.motivo && record.motivo.toLowerCase().includes(query)) ||
                     pasajerosTxt.includes(query);
 
